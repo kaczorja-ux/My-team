@@ -1,21 +1,21 @@
 {
-  "note": "Your headline feeds. Add, remove or rename any line. The GitHub job reads this every 30 minutes. 'teams' is optional and lets the page filter headlines by team. 'pinned': true shows that feed in its own box at the top of Headlines.",
+  "note": "Your headline feeds. Add, remove or rename any line. The GitHub job reads this every 30 minutes. 'teams' is optional and lets the page filter headlines by team. 'pinned': true shows that feed in its own box at the top of Headlines. 'espn' is a backup source for ESPN feeds (ESPN's league news), used when the RSS comes back empty.",
   "feeds": [
-    { "name": "ESPN Top Headlines", "url": "https://www.espn.com/espn/rss/news", "pinned": true },
-    { "name": "ESPN NFL",           "url": "https://www.espn.com/espn/rss/nfl/news",    "teams": ["lions", "cowboys"] },
-    { "name": "ESPN NBA",           "url": "https://www.espn.com/espn/rss/nba/news",    "teams": ["pistons", "lakers"] },
-    { "name": "ESPN College Football",   "url": "https://www.espn.com/espn/rss/ncf/news", "teams": ["toledo-fb", "kent-fb", "mich-fb"] },
-    { "name": "ESPN College Basketball", "url": "https://www.espn.com/espn/rss/ncb/news", "teams": ["toledo-bb", "kent-bb", "mich-bb"] },
-    { "name": "ESPN Soccer",        "url": "https://www.espn.com/espn/rss/soccer/news", "teams": ["fcb", "austinfc"] },
-    { "name": "Pride of Detroit (Lions)",          "url": "https://www.prideofdetroit.com/rss/index.xml",     "teams": ["lions"] },
-    { "name": "Detroit Bad Boys (Pistons)",        "url": "https://www.detroitbadboys.com/rss/index.xml",     "teams": ["pistons"] },
-    { "name": "Silver Screen and Roll (Lakers)",   "url": "https://www.silverscreenandroll.com/rss/index.xml", "teams": ["lakers"] },
-    { "name": "Blogging The Boys (Cowboys)",       "url": "https://www.bloggingtheboys.com/rss/index.xml",    "teams": ["cowboys"] },
-    { "name": "Barca Blaugranes (Barcelona)",      "url": "https://www.barcablaugranes.com/rss/index.xml",    "teams": ["fcb"] },
-    { "name": "Maize n Brew (Michigan)",           "url": "https://www.maizenbrew.com/rss/index.xml",         "teams": ["mich-fb", "mich-bb"] },
-    { "name": "Hustle Belt (Toledo, Kent State)",  "url": "https://www.hustlebelt.com/rss/index.xml",         "teams": ["toledo-fb", "toledo-bb", "kent-fb", "kent-bb"] },
-    { "name": "Bless You Boys (Tigers)",           "url": "https://www.blessyouboys.com/rss/index.xml",       "teams": ["tigers"] },
-    { "name": "Moontower Soccer (Austin FC podcast)", "url": "https://rss.buzzsprout.com/1146902.rss",        "teams": ["austinfc"] },
-    { "name": "Águilas Cibaeñas news",             "url": "https://www.bing.com/news/search?q=%22Aguilas+Cibaenas%22&format=rss", "teams": ["aguilas"] }
+    {"name": "ESPN Top Headlines", "url": "https://www.espn.com/espn/rss/news", "pinned": true, "espn": ["football/nfl", "basketball/nba", "football/college-football", "basketball/mens-college-basketball", "baseball/mlb", "soccer/esp.1", "soccer/usa.1"]},
+    {"name": "ESPN NFL", "url": "https://www.espn.com/espn/rss/nfl/news", "teams": ["lions", "cowboys"], "espn": "football/nfl"},
+    {"name": "ESPN NBA", "url": "https://www.espn.com/espn/rss/nba/news", "teams": ["pistons", "lakers"], "espn": "basketball/nba"},
+    {"name": "ESPN College Football", "url": "https://www.espn.com/espn/rss/ncf/news", "teams": ["toledo-fb", "kent-fb", "mich-fb"], "espn": "football/college-football"},
+    {"name": "ESPN College Basketball", "url": "https://www.espn.com/espn/rss/ncb/news", "teams": ["toledo-bb", "kent-bb", "mich-bb"], "espn": "basketball/mens-college-basketball"},
+    {"name": "ESPN Soccer", "url": "https://www.espn.com/espn/rss/soccer/news", "teams": ["fcb", "austinfc"], "espn": ["soccer/esp.1", "soccer/usa.1"]},
+    {"name": "Pride of Detroit (Lions)", "url": "https://www.prideofdetroit.com/rss/index.xml", "teams": ["lions"]},
+    {"name": "Detroit Bad Boys (Pistons)", "url": "https://www.detroitbadboys.com/rss/index.xml", "teams": ["pistons"]},
+    {"name": "Silver Screen and Roll (Lakers)", "url": "https://www.silverscreenandroll.com/rss/index.xml", "teams": ["lakers"]},
+    {"name": "Blogging The Boys (Cowboys)", "url": "https://www.bloggingtheboys.com/rss/index.xml", "teams": ["cowboys"]},
+    {"name": "Barca Blaugranes (Barcelona)", "url": "https://www.barcablaugranes.com/rss/index.xml", "teams": ["fcb"]},
+    {"name": "Maize n Brew (Michigan)", "url": "https://www.maizenbrew.com/rss/index.xml", "teams": ["mich-fb", "mich-bb"]},
+    {"name": "Hustle Belt (Toledo, Kent State)", "url": "https://www.hustlebelt.com/rss/index.xml", "teams": ["toledo-fb", "toledo-bb", "kent-fb", "kent-bb"]},
+    {"name": "Bless You Boys (Tigers)", "url": "https://www.blessyouboys.com/rss/index.xml", "teams": ["tigers"]},
+    {"name": "Moontower Soccer (Austin FC podcast)", "url": "https://rss.buzzsprout.com/1146902.rss", "teams": ["austinfc"]},
+    {"name": "Águilas Cibaeñas news", "url": "https://www.bing.com/news/search?q=%22Aguilas+Cibaenas%22&format=rss", "teams": ["aguilas"]}
   ]
 }

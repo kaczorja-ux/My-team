@@ -81,13 +81,33 @@ async function fetchText(url) {
   } finally { clearTimeout(timer); }
 }
 
+// ESPN sends GitHub's servers an empty RSS reply, so ESPN feeds fall back to
+// ESPN's own league news data (the same service the live scores use).
+async function espnNews(paths) {
+  const lists = await Promise.all(paths.map(async p => {
+    const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/' + p + '/news?limit=15', { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' for ESPN ' + p + ' news');
+    const data = await res.json();
+    return (data.articles || []).map(a => ({
+      title: decode(a.headline || a.title || ''),
+      link: cleanLink((a.links && a.links.web && a.links.web.href) || ''),
+      date: a.published && !isNaN(Date.parse(a.published)) ? new Date(a.published).toISOString() : null
+    })).filter(i => i.title && i.link);
+  }));
+  const seen = new Set();
+  return lists.flat().filter(i => (seen.has(i.link) ? false : seen.add(i.link)));
+}
+
 async function buildFeeds() {
   const list = JSON.parse(await readFile(new URL('./feeds-list.json', import.meta.url), 'utf8')).feeds || [];
   const cutoff = Date.now() - MAX_AGE_DAYS * 86400000;
   const feeds = await Promise.all(list.map(async f => {
     try {
-      const text = await fetchText(f.url);
-      const all = parseFeed(text).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+      let text = '', all = [];
+      try { text = await fetchText(f.url); all = parseFeed(text); }
+      catch (e) { if (!f.espn) throw e; }
+      if (!all.length && f.espn) all = await espnNews([].concat(f.espn));
+      all.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
       let items = all.filter(i => !i.date || Date.parse(i.date) >= cutoff).slice(0, MAX_ITEMS);
       // A quiet feed (like a podcast between seasons) still shows its newest 3.
       if (!items.length) items = all.slice(0, 3);
