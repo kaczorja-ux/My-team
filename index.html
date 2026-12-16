@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>My Teams</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #111418; --muted: #4a5360; --line: #d9dde3;
+    --link: #0a4fc4; --live: #c4001d; --win: #0f7a33; --loss: #b3261e; --chip: #eef1f5; --chip-on: #111418; --chip-on-text: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0f12; --card: #171a1f; --text: #f2f4f7; --muted: #b8c0cc; --line: #2c323b;
+      --link: #9cc3ff; --live: #ff6b7d; --win: #6ee08f; --loss: #ff8a80; --chip: #232830; --chip-on: #f2f4f7; --chip-on-text: #0d0f12;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: env(safe-area-inset-top) 0 40px; }
+  a { color: var(--link); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 1.25rem; margin: 0; flex: 1; }
+  #updated { font-size: .8rem; color: var(--muted); }
+  button { font: inherit; color: var(--text); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; min-height: 36px; }
+  main { max-width: 760px; margin: 0 auto; padding: 0 12px; }
+  h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 22px 4px 10px; }
+  .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--team, var(--line)); border-radius: 12px; padding: 12px 14px; }
+  .card.live { border-color: var(--live); border-left-color: var(--live); }
+  .top { display: flex; align-items: baseline; gap: 8px; }
+  .name { font-weight: 700; flex: 1; }
+  .meta { font-size: .82rem; color: var(--muted); }
+  .row { display: flex; gap: 8px; margin-top: 6px; font-size: .95rem; }
+  .row .lbl { width: 46px; flex: none; color: var(--muted); font-size: .8rem; padding-top: 2px; text-transform: uppercase; letter-spacing: .04em; }
+  .row .val { flex: 1; }
+  .w { color: var(--win); font-weight: 700; } .l { color: var(--loss); font-weight: 700; }
+  .livebadge { color: var(--live); font-weight: 800; font-size: .8rem; letter-spacing: .06em; }
+  .score { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+  details { margin-top: 18px; } summary { cursor: pointer; color: var(--muted); padding: 6px 4px; font-weight: 600; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 4px 10px; scrollbar-width: none; }
+  .chips button { white-space: nowrap; }
+  .chips button[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-text); border-color: var(--chip-on); }
+  ul.news { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  ul.news li { padding: 11px 14px; border-top: 1px solid var(--line); }
+  ul.news li:first-child { border-top: 0; }
+  ul.news a { font-weight: 600; text-decoration: none; }
+  ul.news a:hover { text-decoration: underline; }
+  .note { color: var(--muted); font-size: .85rem; margin: 8px 4px; }
+  .err { color: var(--loss); }
+</style>
+</head>
+<body>
+<header>
+  <h1>My Teams</h1>
+  <span id="updated" aria-live="polite"></span>
+  <button id="refresh" type="button">Refresh</button>
+</header>
+<main>
+  <section id="live-sec" hidden><h2>Live now</h2><div class="grid" id="live"></div></section>
+  <section><h2>Scores and next games</h2><div class="grid" id="teams"><p class="note">Loading scores…</p></div></section>
+  <details id="off-sec" hidden><summary>Off season (<span id="off-count">0</span>)</summary><div class="grid" id="off"></div></details>
+  <p class="note" id="score-note"></p>
+
+  <section>
+    <h2 id="top-title" hidden>Top ESPN headlines</h2>
+    <ul class="news" id="top" hidden></ul>
+    <h2>All headlines</h2>
+    <div class="chips" id="chips" role="toolbar" aria-label="Filter headlines"></div>
+    <ul class="news" id="news"><li class="note">Loading headlines…</li></ul>
+    <p class="note" id="feed-note"></p>
+  </section>
+</main>
+
+<script src="sports.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safe = u => (typeof u === 'string' && /^https:\/\//i.test(u)) ? u : null;
+  const fmtDay = d => new Date(d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  const fmtTime = d => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const ago = d => {
+    const m = Math.round((Date.now() - new Date(d)) / 60000);
+    if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+    const h = Math.round(m / 60); if (h < 24) return h + ' hr ago';
+    return Math.round(h / 24) + 'd ago';
+  };
+
+  let teams = [];
+  let live = false;
+  let feedsData = null;
+  let filter = 'all';
+
+  function gameLine(g, withScore) {
+    const vs = (g.home ? 'vs ' : 'at ') + esc(g.opp);
+    if (withScore && g.my != null && g.them != null) {
+      const res = g.won === true ? '<span class="w">W</span>' : g.won === false ? '<span class="l">L</span>' : '<span>T</span>';
+      return res + ' ' + esc(g.my) + '–' + esc(g.them) + ' ' + vs;
+    }
+    return vs;
+  }
+
+  function card(t) {
+    const style = t.color ? ' style="--team:' + esc(t.color) + '"' : '';
+    const sub = [t.league, t.record, t.standing].filter(Boolean).map(esc).join(' · ');
+    let body = '';
+    if (t.status === 'error') {
+      body = '<div class="row"><span class="val err">Couldn\'t load scores right now.</span></div>';
+    }
+    if (t.live) {
+      const g = t.live, link = safe(g.link);
+      body += '<div class="row"><span class="val"><span class="livebadge">LIVE</span> ' + esc(g.detail) +
+        '<div class="score">' + esc(t.short) + ' ' + esc(g.my ?? '0') + ' – ' + esc(g.them ?? '0') + ' ' + esc(g.opp) + '</div>' +
+        (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">Game details</a>' : '') +
+        (g.tv ? ' <span class="meta">· ' + esc(g.tv) + '</span>' : '') + '</span></div>';
+    }
+    if (t.last) {
+      const g = t.last, link = safe(g.link);
+      body += '<div class="row"><span class="lbl">Last</span><span class="val">' + gameLine(g, true) +
+        ' <span class="meta">· ' + esc(fmtDay(g.date)) + '</span>' +
+        (link ? ' · <a href="' + esc(link) + '" target="_blank" rel="noopener">Recap</a>' : '') + '</span></div>';
+    }
+    if (t.next) {
+      const g = t.next;
+      body += '<div class="row"><span class="lbl">Next</span><span class="val">' + gameLine(g, false) +
+        '<div class="meta">' + esc(fmtDay(g.date)) + ', ' + esc(fmtTime(g.date)) + (g.tv ? ' · ' + esc(g.tv) : '') + '</div></span></div>';
+    } else if (t.status !== 'error' && !t.live) {
+      body += '<div class="row"><span class="lbl">Next</span><span class="val meta">No game scheduled</span></div>';
+    }
+    return '<article class="card' + (t.live ? ' live' : '') + '"' + style + '><div class="top"><span class="name">' + esc(t.name) +
+      '</span></div><div class="meta">' + sub + '</div>' + body + '</article>';
+  }
+
+  function nextTime(t) { return t.next ? new Date(t.next.date).getTime() : Infinity; }
+
+  function renderTeams() {
+    const liveT = teams.filter(t => t.status === 'live');
+    const onT = teams.filter(t => t.status === 'upcoming' || t.status === 'error').sort((a, b) => nextTime(a) - nextTime(b));
+    const offT = teams.filter(t => t.status === 'off');
+    $('live-sec').hidden = !liveT.length;
+    $('live').innerHTML = liveT.map(card).join('');
+    $('teams').innerHTML = onT.length ? onT.map(card).join('') : '<p class="note">No games coming up.</p>';
+    $('off-sec').hidden = !offT.length;
+    $('off-count').textContent = offT.length;
+    $('off').innerHTML = offT.map(card).join('');
+  }
+
+  async function loadBackupScores() {
+    try {
+      const r = await fetch('data/scores.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (e) { return null; }
+  }
+
+  async function loadScores() {
+    $('updated').textContent = 'Updating…';
+    const fresh = await Sports.loadAll();
+    const failed = fresh.filter(t => t.status === 'error').length;
+    if (failed === fresh.length) {
+      // Live scores blocked or down: show the copy the GitHub job saved.
+      const backup = await loadBackupScores();
+      if (backup && backup.teams) {
+        teams = backup.teams;
+        $('score-note').textContent = 'Live scores couldn\'t load, so these are from ' + ago(backup.updated) + '.';
+      } else {
+        teams = fresh;
+        $('score-note').textContent = 'Scores couldn\'t load right now.';
+      }
+    } else {
+      teams = fresh;
+      $('score-note').textContent = failed ? failed + ' team(s) couldn\'t load this time.' : '';
+    }
+    live = teams.some(t => t.status === 'live');
+    renderTeams();
+    $('updated').textContent = 'Scores ' + fmtTime(Date.now());
+  }
+
+  function renderNews() {
+    if (!feedsData) return;
+    const items = [];
+    const seen = new Set();
+    feedsData.feeds.forEach(f => {
+      if (filter !== 'all' && f.name !== filter) return;
+      (f.items || []).forEach(i => {
+        if (seen.has(i.link)) return; seen.add(i.link);
+        items.push(Object.assign({ feed: f.name }, i));
+      });
+    });
+    items.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+    const shown = items.slice(0, filter === 'all' ? 40 : 20);
+    $('news').innerHTML = shown.length ? shown.map(newsItem).join('') : '<li class="note">No recent headlines here.</li>';
+  }
+
+  function newsItem(i) {
+    const link = safe(i.link);
+    const title = link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a>' : esc(i.title);
+    const meta = [i.source && i.source !== i.feed ? i.source : null, i.feed, i.date ? ago(i.date) : null].filter(Boolean).map(esc).join(' · ');
+    return '<li>' + title + '<div class="meta">' + meta + '</div></li>';
+  }
+
+  function renderTop() {
+    const items = [];
+    feedsData.feeds.filter(f => f.pinned && f.ok).forEach(f => (f.items || []).forEach(i => items.push(Object.assign({ feed: f.name }, i))));
+    items.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+    const top = items.slice(0, 8);
+    $('top-title').hidden = $('top').hidden = !top.length;
+    $('top').innerHTML = top.map(newsItem).join('');
+  }
+
+  function renderChips() {
+    const names = ['all'].concat(feedsData.feeds.filter(f => f.ok && f.items.length).map(f => f.name));
+    $('chips').innerHTML = names.map(n => '<button type="button" data-f="' + esc(n) + '" aria-pressed="' + (n === filter) + '">' + (n === 'all' ? 'All' : esc(n)) + '</button>').join('');
+  }
+
+  async function loadFeeds() {
+    try {
+      const r = await fetch('data/feeds.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      feedsData = await r.json();
+      const bad = feedsData.feeds.filter(f => !f.ok).map(f => f.name);
+      $('feed-note').textContent = 'Headlines updated ' + ago(feedsData.updated) + '.' + (bad.length ? ' Not loading: ' + bad.join(', ') + '.' : '');
+      renderTop();
+      renderChips();
+      renderNews();
+    } catch (e) {
+      $('news').innerHTML = '<li class="note">Headlines appear after the GitHub job runs for the first time.</li>';
+    }
+  }
+
+  $('chips').addEventListener('click', e => {
+    const b = e.target.closest('button[data-f]');
+    if (!b) return;
+    filter = b.getAttribute('data-f');
+    renderChips();
+    renderNews();
+  });
+  $('refresh').addEventListener('click', () => { loadScores(); loadFeeds(); });
+
+  loadScores();
+  loadFeeds();
+  // Every minute: refresh scores during live games, otherwise every 10 minutes.
+  let tick = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    tick++;
+    if (live || tick % 10 === 0) loadScores();
+    if (tick % 10 === 0) loadFeeds();
+  }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadScores(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "note": "Your headline feeds. Add, remove or rename any line. The GitHub job reads this every 30 minutes. 'teams' is optional and lets the page filter headlines by team. 'pinned': true shows that feed in its own box at the top of Headlines.",
+  "feeds": [
+    { "name": "ESPN Top Headlines", "url": "https://www.espn.com/espn/rss/news", "pinned": true },
+    { "name": "ESPN NFL",           "url": "https://www.espn.com/espn/rss/nfl/news",    "teams": ["lions", "cowboys"] },
+    { "name": "ESPN NBA",           "url": "https://www.espn.com/espn/rss/nba/news",    "teams": ["pistons", "lakers"] },
+    { "name": "ESPN College Football",   "url": "https://www.espn.com/espn/rss/ncf/news", "teams": ["toledo-fb", "kent-fb", "mich-fb"] },
+    { "name": "ESPN College Basketball", "url": "https://www.espn.com/espn/rss/ncb/news", "teams": ["toledo-bb", "kent-bb", "mich-bb"] },
+    { "name": "ESPN Soccer",        "url": "https://www.espn.com/espn/rss/soccer/news", "teams": ["fcb", "austinfc"] },
+    { "name": "Pride of Detroit (Lions)",          "url": "https://www.prideofdetroit.com/rss/index.xml",     "teams": ["lions"] },
+    { "name": "Detroit Bad Boys (Pistons)",        "url": "https://www.detroitbadboys.com/rss/index.xml",     "teams": ["pistons"] },
+    { "name": "Silver Screen and Roll (Lakers)",   "url": "https://www.silverscreenandroll.com/rss/index.xml", "teams": ["lakers"] },
+    { "name": "Blogging The Boys (Cowboys)",       "url": "https://www.bloggingtheboys.com/rss/index.xml",    "teams": ["cowboys"] },
+    { "name": "Barca Blaugranes (Barcelona)",      "url": "https://www.barcablaugranes.com/rss/index.xml",    "teams": ["fcb"] },
+    { "name": "Maize n Brew (Michigan)",           "url": "https://www.maizenbrew.com/rss/index.xml",         "teams": ["mich-fb", "mich-bb"] },
+    { "name": "Hustle Belt (Toledo, Kent State)",  "url": "https://www.hustlebelt.com/rss/index.xml",         "teams": ["toledo-fb", "toledo-bb", "kent-fb", "kent-bb"] },
+    { "name": "Bless You Boys (Tigers)",           "url": "https://www.blessyouboys.com/rss/index.xml",       "teams": ["tigers"] },
+    { "name": "Moontower Soccer (Austin FC podcast)", "url": "https://rss.buzzsprout.com/1146902.rss",        "teams": ["austinfc"] },
+    { "name": "Águilas Cibaeñas news",             "url": "https://www.bing.com/news/search?q=%22Aguilas+Cibaenas%22&format=rss", "teams": ["aguilas"] }
+  ]
+}
