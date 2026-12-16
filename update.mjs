@@ -2,7 +2,7 @@
 // Reads feeds-list.json, fetches each RSS/Atom feed, and writes:
 //   data/feeds.json  - newest headlines from each feed
 //   data/scores.json - a backup copy of scores, used if live scores can't load
-// Needs Node 20 or newer (GitHub provides it). No packages to install.
+// Needs Node 20 or newer (the job uses 22) (GitHub provides it). No packages to install.
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
