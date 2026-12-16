@@ -81,11 +81,13 @@ async function buildFeeds() {
   const cutoff = Date.now() - MAX_AGE_DAYS * 86400000;
   const feeds = await Promise.all(list.map(async f => {
     try {
-      const items = parseFeed(await fetchText(f.url))
-        .filter(i => !i.date || Date.parse(i.date) >= cutoff)
-        .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0))
-        .slice(0, MAX_ITEMS);
+      const text = await fetchText(f.url);
+      const all = parseFeed(text).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+      let items = all.filter(i => !i.date || Date.parse(i.date) >= cutoff).slice(0, MAX_ITEMS);
+      // A quiet feed (like a podcast between seasons) still shows its newest 3.
+      if (!items.length) items = all.slice(0, 3);
       console.log('ok   ', items.length, f.name);
+      if (!all.length) console.log('      (no items found; start of reply: ' + JSON.stringify(text.slice(0, 300)) + ')');
       return { name: f.name, teams: f.teams || [], pinned: !!f.pinned, ok: true, items };
     } catch (e) {
       console.log('FAIL ', f.name, '-', e.message);
