@@ -134,12 +134,15 @@
 
   async function loadEspn(team, fetchFn, now) {
     const base = ESPN + team.path + '/teams/' + team.id;
-    const [info, sched] = await Promise.allSettled([getJSON(base, fetchFn), getJSON(base + '/schedule', fetchFn)]);
+    // In football's bowl and playoff weeks ESPN's schedule shows only postseason
+    // games, so also ask for the regular season to keep the last result.
+    const extra = team.path.indexOf('football/') === 0 ? [getJSON(base + '/schedule?seasontype=2', fetchFn)] : [];
+    const [info, sched, ...more] = await Promise.allSettled([getJSON(base, fetchFn), getJSON(base + '/schedule', fetchFn)].concat(extra));
     if (info.status !== 'fulfilled' && sched.status !== 'fulfilled') throw info.reason || sched.reason;
     const t = info.status === 'fulfilled' ? info.value.team || {} : {};
     const games = [];
     (t.nextEvent || []).forEach(ev => games.push(espnGame(ev, team.id)));
-    if (sched.status === 'fulfilled') (sched.value.events || []).forEach(ev => games.push(espnGame(ev, team.id)));
+    [sched].concat(more).forEach(r => { if (r.status === 'fulfilled') (r.value.events || []).forEach(ev => games.push(espnGame(ev, team.id))); });
     const rec = t.record && t.record.items && t.record.items[0] && t.record.items[0].summary;
     return summarize(team, games, rec, t.standingSummary, now);
   }
