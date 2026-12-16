@@ -12,7 +12,8 @@ const Sports = require('./sports.js');
 
 const MAX_ITEMS = 12;           // headlines kept per feed
 const MAX_AGE_DAYS = 10;        // drop items older than this
-const UA = 'Mozilla/5.0 (compatible; personal-sports-page/1.0)';
+// A normal browser name; some sites (ESPN) send an empty reply to unknown ones.
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 function decode(s) {
   if (!s) return '';
@@ -55,9 +56,13 @@ export function parseFeed(xml) {
   const items = [];
   const isAtom = /<feed\b[^>]*xmlns=["']http:\/\/www\.w3\.org\/2005\/Atom/i.test(xml) && !/<rss\b/i.test(xml);
   const blocks = isAtom ? xml.match(/<entry\b[\s\S]*?<\/entry>/gi) : xml.match(/<item\b[\s\S]*?<\/item>/gi);
+  const head = xml.split(/<item\b|<entry\b/i)[0];
+  const feedLink = cleanLink(isAtom ? atomLink(head) : tag(head, 'link'));
   for (const b of blocks || []) {
     const title = decode(tag(b, 'title'));
-    const link = cleanLink(isAtom ? atomLink(b) : (tag(b, 'link') || tag(b, 'guid')));
+    // Podcasts often have no item link: use the audio file, then the show's page.
+    const enclosure = (b.match(/<enclosure\b[^>]*\burl=["']([^"']+)["']/i) || [])[1];
+    const link = cleanLink(isAtom ? atomLink(b) : (tag(b, 'link') || tag(b, 'guid'))) || cleanLink(enclosure || '') || feedLink;
     const when = decode(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date'));
     const date = when && !isNaN(Date.parse(when)) ? new Date(when).toISOString() : null;
     const source = decode(tag(b, 'News:Source') || tag(b, 'source'));
